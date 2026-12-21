@@ -14,9 +14,18 @@ export function initSocketServer(httpServer) {
     .split(',')
     .map(o => o.trim().replace(/\/$/, ''));
 
+  const corsOrigin = (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const clean = origin.replace(/\/$/, '');
+    if (allowedOrigins.includes(clean) || /^https:\/\/workshophub(-[a-z0-9-]+)?\.vercel\.app$/i.test(clean)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Socket CORS blocked: ${origin}`));
+  };
+
   io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins,
+      origin: corsOrigin,
       credentials: true
     }
   });

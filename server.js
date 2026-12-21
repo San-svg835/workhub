@@ -33,8 +33,17 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map(o => o.trim().replace(/\/$/, ''));
 
+const corsOrigin = (origin, callback) => {
+  if (!origin) return callback(null, true);
+  const clean = origin.replace(/\/$/, '');
+  if (allowedOrigins.includes(clean) || /^https:\/\/workshophub(-[a-z0-9-]+)?\.vercel\.app$/i.test(clean)) {
+    return callback(null, true);
+  }
+  return callback(new Error(`CORS blocked for origin: ${origin}`));
+};
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(cookieParser());
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));

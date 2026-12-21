@@ -5,7 +5,8 @@ let socket = null;
 export function getSocket() {
   if (!socket) {
     const token = localStorage.getItem('workshophub_token');
-    const socketUrl = import.meta.env.VITE_API_URL || '/';
+    const prodBackend = import.meta.env.PROD ? 'https://workshophub-api.onrender.com' : '';
+    const socketUrl = import.meta.env.VITE_API_URL || prodBackend || '/';
     socket = io(socketUrl, {
       autoConnect: true,
       withCredentials: true,

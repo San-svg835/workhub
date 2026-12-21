@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-const apiBase = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
+const prodBackend = import.meta.env.PROD ? 'https://workshophub-api.onrender.com' : '';
+const configuredUrl = import.meta.env.VITE_API_URL || prodBackend;
+const apiBase = configuredUrl
+  ? `${configuredUrl.replace(/\/$/, '')}/api`
   : '/api';
 
 const api = axios.create({
